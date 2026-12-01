@@ -1,0 +1,101 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Tableau de bord — Gérant{% endblock %}
+
+{% block body %}
+    <h1 class="h3 mb-4"><i class="bi bi-graph-up"></i> Tableau de bord</h1>
+
+    <div class="row g-3 mb-4">
+        <div class="col-md-4">
+            <div class="card shadow-sm"><div class="card-body">
+                <div class="text-muted small">Chiffre d'affaires (servi/payé)</div>
+                <div class="fs-3 fw-bold">{{ ca|number_format(2, ',', ' ') }} €</div>
+            </div></div>
+        </div>
+        <div class="col-md-4">
+            <div class="card shadow-sm"><div class="card-body">
+                <div class="text-muted small">Commandes</div>
+                <div class="fs-3 fw-bold">{{ nbCommandes }}</div>
+            </div></div>
+        </div>
+        <div class="col-md-4">
+            <div class="card shadow-sm {{ nbSousSeuil > 0 ? 'border-danger' : '' }}"><div class="card-body">
+                <div class="text-muted small">Ingrédients sous seuil</div>
+                <div class="fs-3 fw-bold {{ nbSousSeuil > 0 ? 'text-danger' : '' }}">{{ nbSousSeuil }}</div>
+            </div></div>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-5">
+            <div class="card shadow-sm h-100">
+                <div class="card-header"><i class="bi bi-trophy"></i> Plats les plus vendus</div>
+                <div class="table-responsive">
+                    <table class="table table-sm mb-0 align-middle">
+                        <tbody>
+                        {% for row in bestSellers %}
+                            <tr>
+                                <td><span class="badge text-bg-secondary">{{ loop.index }}</span> {{ row.nom }}</td>
+                                <td class="text-end fw-semibold">{{ row.quantite }} vendus</td>
+                            </tr>
+                        {% else %}
+                            <tr><td class="text-muted">Aucune vente.</td></tr>
+                        {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-7">
+            <div class="card shadow-sm h-100">
+                <div class="card-header"><i class="bi bi-cash-coin"></i> Marge par plat</div>
+                <div class="table-responsive" style="max-height: 420px; overflow-y: auto;">
+                    <table class="table table-sm mb-0 align-middle">
+                        <thead class="table-light sticky-top">
+                            <tr><th>Plat</th><th class="text-end">Prix</th><th class="text-end">Coût</th><th class="text-end">Marge</th><th class="text-end">%</th></tr>
+                        </thead>
+                        <tbody>
+                        {% for m in marges %}
+                            <tr>
+                                <td>{{ m.plat.nom }}</td>
+                                <td class="text-end">{{ m.prix|number_format(2, ',', ' ') }} €</td>
+                                <td class="text-end text-muted">{{ m.cout|number_format(2, ',', ' ') }} €</td>
+                                <td class="text-end fw-semibold">{{ m.marge|number_format(2, ',', ' ') }} €</td>
+                                <td class="text-end"><span class="badge text-bg-{{ m.pct >= 60 ? 'success' : (m.pct >= 40 ? 'warning' : 'danger') }}">{{ m.pct|number_format(0) }} %</span></td>
+                            </tr>
+                        {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-12">
+            <div class="card shadow-sm">
+                <div class="card-header"><i class="bi bi-truck"></i> Suggestions de réapprovisionnement</div>
+                <div class="table-responsive">
+                    <table class="table table-sm mb-0 align-middle">
+                        <thead class="table-light">
+                            <tr><th>Ingrédient</th><th class="text-end">Stock</th><th class="text-end">Seuil</th><th class="text-end">Conso/jour (30 j)</th><th class="text-end">Couverture</th><th class="text-end">À commander</th></tr>
+                        </thead>
+                        <tbody>
+                        {% for r in reappro %}
+                            <tr>
+                                <td>{{ r.ingredient.nom }}</td>
+                                <td class="text-end">{{ r.stock|number_format(0) }} {{ r.ingredient.uniteBase.label }}</td>
+                                <td class="text-end text-muted">{{ r.seuil|number_format(0) }}</td>
+                                <td class="text-end">{{ r.consoJour|number_format(1) }}</td>
+                                <td class="text-end">{{ r.couvertureJours is null ? '—' : (r.couvertureJours|number_format(1) ~ ' j') }}</td>
+                                <td class="text-end fw-semibold">{{ r.suggestion|number_format(0) }} {{ r.ingredient.uniteBase.label }}</td>
+                            </tr>
+                        {% else %}
+                            <tr><td colspan="6" class="text-success"><i class="bi bi-check-circle"></i> Aucun réapprovisionnement nécessaire.</td></tr>
+                        {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}
