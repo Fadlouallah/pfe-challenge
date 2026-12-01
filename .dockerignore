@@ -1,0 +1,14 @@
+.git/
+.github/
+.claude/
+CLAUDE.md
+/var/
+/vendor/
+/node_modules/
+/public/assets/
+/public/bundles/
+.env.local
+.env.*.local
+.phpunit.cache/
+docker-compose.override.yaml
+*.md

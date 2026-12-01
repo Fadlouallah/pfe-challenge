@@ -1,0 +1,42 @@
+# Stack de base (commune à tous les environnements).
+# Les surcharges de développement sont dans compose.override.yaml (chargé automatiquement).
+services:
+  php:
+    build:
+      context: .
+      dockerfile: .docker/php/Dockerfile
+    restart: unless-stopped
+    environment:
+      APP_ENV: ${APP_ENV:-dev}
+      # APP_SECRET est fourni par .env.local en dev ; à injecter via l'environnement en prod.
+      # FrankenPHP : ":80" = HTTP simple, sans HTTPS automatique.
+      SERVER_NAME: ${SERVER_NAME:-:80}
+      # Connexion à la base via le nom de service "database" du réseau Compose.
+      DATABASE_URL: ${DATABASE_URL:-mysql://app:!ChangeMe!@database:3306/app?serverVersion=8.0&charset=utf8mb4}
+    depends_on:
+      database:
+        condition: service_healthy
+    volumes:
+      - caddy_data:/data
+      - caddy_config:/config
+
+  database:
+    image: mysql:8.0
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-app}
+      MYSQL_USER: ${MYSQL_USER:-app}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-!ChangeMe!}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-!ChangeMe!}
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-u", "root", "-p${MYSQL_ROOT_PASSWORD:-!ChangeMe!}"]
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+    volumes:
+      - database_data:/var/lib/mysql:rw
+
+volumes:
+  database_data:
+  caddy_data:
+  caddy_config:
