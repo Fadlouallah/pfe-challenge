@@ -11,7 +11,7 @@ Développé par **[À compléter : votre nom]**.
 
 ## Niveaux atteints
 - [x] **Niveau 0 — Environnement** : squelette Symfony 7.4 webapp, stack Docker opérationnelle, base MySQL connectée.
-- [ ] **Niveau 1 — Modélisation**
+- [x] **Niveau 1 — Modélisation** : 20 entités + enums, migration initiale, fixtures réalistes, back-office EasyAdmin, docs du modèle.
 - [ ] **Niveau 2 — Règles métier**
 - [ ] **Niveau 3 — Produit (auth, écrans salle/cuisine, tableau de bord)**
 - [ ] **Niveau 4 — API Open Food Facts**
@@ -20,11 +20,18 @@ Développé par **[À compléter : votre nom]**.
 ## Ce qui fonctionne
 - `docker compose up -d` démarre l'application (FrankenPHP), MySQL 8 et Mailpit.
 - Application accessible sur http://localhost:8000.
-- Connexion Doctrine ↔ MySQL vérifiée.
+- **Back-office** de gestion sur http://localhost:8000/admin (carte, préparations, stocks, achats, commandes).
+- Modèle complet (20 entités), migration Doctrine et **fixtures réalistes** (~50 ingrédients, 20 plats, préparations, menus, 5 fournisseurs, historique d'achats et ~90 commandes).
+
+## Charger les données de démonstration
+```bash
+docker compose exec php bin/console doctrine:migrations:migrate   # schéma
+docker compose exec php bin/console doctrine:fixtures:load         # données
+```
 
 ## Ce qui reste à faire
-- Modélisation du domaine (ingrédients, préparations, plats, menus, stocks, commandes…), migrations et fixtures.
-- Règles métier, back-office, authentification, écrans, API externe, finalisation Docker.
+- Règles métier (décrément de stock récursif transactionnel, disponibilité, conversions, inventaire, pertes) + tests.
+- Authentification/rôles, écrans salle & cuisine, tableau de bord gérant, API Open Food Facts, finalisation Docker.
 
 ## Démarrer le projet
 Prérequis : **Docker** + **Docker Compose**.

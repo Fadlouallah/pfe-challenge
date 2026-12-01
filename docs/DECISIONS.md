@@ -1,0 +1,34 @@
+# Journal des décisions et hypothèses
+
+> Propositions de réponse justifiées, à relire et ajuster par l'auteur du projet.
+
+## 2026-12-01 — Environnement (niveau 0)
+- **Tout en Docker** : PHP, serveur web et MySQL en conteneurs ; aucune installation sur la machine. Reproductible et base directe du livrable du niveau 5.
+- **FrankenPHP** (PHP + serveur web Caddy en un conteneur) plutôt que nginx + php-fpm : moins de pièces mobiles. Option explicitement autorisée par le sujet.
+- **PHP 8.4** : les dépendances verrouillées (doctrine/orm 3.8, symfony/ux-turbo 3.8…) exigent ≥ 8.4. Le sujet demande ≥ 8.2 → conforme.
+- **MySQL 8** exposé sur le port hôte 3307 (3306 déjà occupé localement).
+
+## 2026-12-01 — Modélisation (niveau 1)
+- **Préparations non stockées** : traitées comme des recettes ; la consommation descend récursivement jusqu'aux ingrédients bruts, mise à l'échelle par le rendement. *(Alternative écartée : semi-finis stockés avec leurs propres mouvements — plus réaliste mais plus lourd.)*
+- **Composant polymorphe** `ingredient XOR preparation` via deux FK nullables + contrainte applicative, plutôt qu'un héritage Doctrine.
+- **Grand livre `MouvementStock`** : toute variation de stock passe par un mouvement signé et tracé.
+- **Montants en `DECIMAL` + `bcmath`** pour la justesse monétaire.
+
+## Questions à trancher — propositions
+
+### 1. Le coût d'un plat déjà servi change-t-il si le prix d'achat d'un ingrédient évolue ?
+**Non — le coût est figé au service.** `LigneCommande.coutMatiereUnitaire` (et `prixVenteUnitaire`) sont gelés au moment du service. L'évolution d'un prix d'achat met à jour `Ingredient.coutUnitaire` (PMP) et n'affecte donc que les **futurs** services. On garantit des marges historiques stables et un reporting fiable.
+
+### 2. Comment enregistrer les pertes (casse, péremption, erreur en cuisine) ?
+Via une **entité `Perte` dédiée** (ingrédient, quantité, unité, motif, utilisateur, date) qui génère un `MouvementStock` de type `PERTE`. Avantage sur un simple ajustement d'inventaire : les pertes sont **tracées par motif** et exploitables en reporting (taux de perte, coût des pertes).
+
+### 3. Un menu « entrée + plat + dessert au choix » est-il un plat comme les autres ?
+**Non.** Un `Menu` est une **offre composite à prix fixe**, structurée en sections proposant un choix de plats. À la commande, il se **déplie en lignes-enfants** (les plats choisis) qui réutilisent la logique de coût et de décrément de stock du plat. On évite de dupliquer les recettes et on conserve un calcul de coût/stock unique au niveau du plat. Le prix facturé reste celui du menu (porté par la ligne-menu parente ; suppléments éventuels par choix).
+
+### 4. Le stock d'un ingrédient peut-il devenir négatif ?
+**Non, par défaut.** Une portion qui ferait passer le stock sous zéro rend le plat **indisponible** (logique du niveau 2) et la sortie est refusée. Le stock n'évolue que via `MouvementStock` ; un écart constaté se corrige par **inventaire/ajustement**. *(Un commutateur « autoriser le négatif » reste envisageable mais désactivé.)*
+
+### 5. Que faire quand l'information allergène est absente ou incohérente ?
+- Indicateur **`allergenesVerifies`** par ingrédient ; **saisie manuelle de secours** toujours possible.
+- Un plat est marqué **« allergènes non vérifiés »** si au moins un ingrédient de sa recette (directe ou via préparation) n'est pas vérifié.
+- En cas d'API Open Food Facts absente/en erreur/incohérente (niveau 4) : on conserve la dernière valeur connue ou la saisie manuelle, et on signale l'incertitude plutôt que d'afficher une information fausse.
