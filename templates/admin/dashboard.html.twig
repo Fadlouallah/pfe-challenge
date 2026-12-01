@@ -1,0 +1,33 @@
+{% extends '@EasyAdmin/page/content.html.twig' %}
+
+{% block page_title %}Tableau de bord{% endblock %}
+
+{% block main %}
+    <div class="row">
+        {% set cards = [
+            {label: 'Plats à la carte', value: stats.plats, icon: 'utensils'},
+            {label: 'Ingrédients', value: stats.ingredients, icon: 'carrot'},
+            {label: 'Ingrédients sous seuil', value: stats.sousSeuil, icon: 'triangle-exclamation'},
+            {label: 'Commandes', value: stats.commandes, icon: 'receipt'},
+            {label: 'Fournisseurs', value: stats.fournisseurs, icon: 'truck'},
+            {label: 'Menus', value: stats.menus, icon: 'book-open'}
+        ] %}
+        {% for card in cards %}
+            <div class="col-md-4 mb-3">
+                <div class="card h-100">
+                    <div class="card-body d-flex align-items-center">
+                        <i class="fa fa-{{ card.icon }} fa-2x text-muted me-3"></i>
+                        <div>
+                            <div class="fs-3 fw-bold">{{ card.value }}</div>
+                            <div class="text-muted">{{ card.label }}</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+    <p class="text-muted mt-3">
+        Back-office de gestion : carte, préparations, stocks, achats et commandes.
+        Le tableau de bord gérant détaillé (marges, best-sellers, réapprovisionnement) arrive au niveau 3.
+    </p>
+{% endblock %}
