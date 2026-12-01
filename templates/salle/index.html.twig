@@ -1,0 +1,29 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Salle — Prise de commande{% endblock %}
+
+{% block body %}
+    <h1 class="h3 mb-4"><i class="bi bi-table"></i> Salle</h1>
+
+    <div class="row row-cols-2 row-cols-md-3 row-cols-lg-4 g-3">
+        {% for table in tables %}
+            {% set commande = commandesParTable[table.id] ?? null %}
+            <div class="col">
+                <div class="card h-100 text-center shadow-sm {{ commande ? 'border-warning' : '' }}">
+                    <div class="card-body d-flex flex-column">
+                        <div class="display-6">{{ table.numero }}</div>
+                        <div class="text-muted small mb-2">{{ table.capacite }} couverts</div>
+                        {% if commande %}
+                            <span class="badge text-bg-warning mb-2">{{ commande.lignes|length }} plat(s) en cours</span>
+                        {% endif %}
+                        <form method="post" action="{{ path('app_salle_nouvelle', {id: table.id}) }}" class="mt-auto">
+                            <button class="btn btn-lg w-100 {{ commande ? 'btn-warning' : 'btn-primary' }}">
+                                {{ commande ? 'Continuer' : 'Nouvelle commande' }}
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+{% endblock %}
