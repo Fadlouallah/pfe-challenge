@@ -21,6 +21,13 @@
 - **Inventaire** : `ServiceInventaire` fige le stock théorique au démarrage, calcule les écarts à la clôture et génère des mouvements d'ajustement.
 - **Tests** : unitaires (sans base) + fonctionnels (base `app_test` dédiée), lançables via `composer test`. L'utilisateur MySQL applicatif reçoit les privilèges sur `app_%` (script d'init).
 
+## 2026-12-01 — Produit (niveau 3)
+- **Authentification** par formulaire sur l'entité `Utilisateur` (email), avec **hiérarchie de rôles** : `ROLE_GERANT` ⊃ `ROLE_SERVEUR`, `ROLE_CUISINE` (« le gérant voit tout »). Contrôle d'accès par préfixe d'URL (`/salle`, `/cuisine`, `/gerant`, `/admin`).
+- **Salle** : écran tablette ne proposant que les **plats disponibles** ; le prix de vente est figé à l'ajout, le coût matière au service.
+- **Cuisine temps réel** : statut par ligne (en attente → en préparation → prêt → servi). Rafraîchissement automatique par **Turbo** (visite de la même URL avec *morphing* du DOM), suspendu pendant l'envoi d'un formulaire pour ne pas interrompre une action. Le passage à « servi » déclenche le décrément de stock transactionnel du niveau 2 et fige le coût.
+- **Tableau de bord gérant** : marge par plat (prix − coût matière), plats les plus vendus, suggestions de réapprovisionnement (seuil + consommation moyenne sur 30 jours).
+- **Front** : Twig + AssetMapper + Stimulus/Turbo, Bootstrap 5.
+
 ## Questions à trancher — propositions
 
 ### 1. Le coût d'un plat déjà servi change-t-il si le prix d'achat d'un ingrédient évolue ?

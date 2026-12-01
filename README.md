@@ -13,7 +13,7 @@ Développé par **[À compléter : votre nom]**.
 - [x] **Niveau 0 — Environnement** : squelette Symfony 7.4 webapp, stack Docker opérationnelle, base MySQL connectée.
 - [x] **Niveau 1 — Modélisation** : 20 entités + enums, migration initiale, fixtures réalistes, back-office EasyAdmin, docs du modèle.
 - [x] **Niveau 2 — Règles métier** : décrément de stock récursif et transactionnel (verrouillage), disponibilité automatique, conversion d'unités, inventaire, pertes, tests PHPUnit.
-- [ ] **Niveau 3 — Produit (auth, écrans salle/cuisine, tableau de bord)**
+- [x] **Niveau 3 — Produit** : authentification + rôles, prise de commande en salle (tablette), écran cuisine temps réel (Turbo), tableau de bord gérant (marges, best-sellers, réappro).
 - [ ] **Niveau 4 — API Open Food Facts**
 - [ ] **Niveau 5 — Livraison Docker**
 
@@ -39,6 +39,16 @@ Tests unitaires (conversion d'unités, expansion récursive, coût, disponibilit
 ## Ce qui reste à faire
 - Authentification/rôles (serveur, cuisine, gérant), écrans salle & cuisine, tableau de bord gérant.
 - API Open Food Facts (allergènes par code-barres), finalisation Docker (niveau 5).
+
+## Rôles et écrans
+Après connexion, chaque rôle est redirigé vers son écran :
+| Rôle | Écran | Compte de démo |
+|---|---|---|
+| Serveur | Prise de commande en salle (`/salle`) | serveur@resto.test |
+| Cuisine | Écran cuisine temps réel (`/cuisine`) | cuisine@resto.test |
+| Gérant | Tableau de bord + back-office (`/gerant`, `/admin`) | gerant@resto.test |
+
+Mot de passe de démonstration : `password` (le gérant a accès à tous les écrans).
 
 ## Démarrer le projet
 Prérequis : **Docker** + **Docker Compose**.
