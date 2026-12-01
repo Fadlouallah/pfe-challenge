@@ -96,6 +96,12 @@
         ],
         "post-update-cmd": [
             "@auto-scripts"
+        ],
+        "test": [
+            "@php bin/console --env=test doctrine:database:create --if-not-exists --no-interaction",
+            "@php bin/console --env=test doctrine:schema:drop --force --full-database --no-interaction",
+            "@php bin/console --env=test doctrine:schema:create --no-interaction",
+            "@php bin/phpunit"
         ]
     },
     "conflict": {

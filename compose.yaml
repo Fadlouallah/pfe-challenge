@@ -35,6 +35,8 @@ services:
       start_period: 30s
     volumes:
       - database_data:/var/lib/mysql:rw
+      # Scripts d'initialisation (exécutés au premier démarrage du conteneur).
+      - ./.docker/mysql/init:/docker-entrypoint-initdb.d:ro
 
 volumes:
   database_data:

@@ -21,3 +21,14 @@ services:
 
     # add more service definitions when explicit configuration is needed
     # please note that last definitions always *replace* previous ones
+
+# En test, on expose les services métier pour les récupérer depuis le conteneur de test.
+when@test:
+    services:
+        _defaults:
+            autowire: true
+            autoconfigure: true
+        App\Service\GestionnaireStock:
+            public: true
+        App\Service\ServiceInventaire:
+            public: true
