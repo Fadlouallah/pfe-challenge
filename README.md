@@ -12,7 +12,7 @@ Développé par **[À compléter : votre nom]**.
 ## Niveaux atteints
 - [x] **Niveau 0 — Environnement** : squelette Symfony 7.4 webapp, stack Docker opérationnelle, base MySQL connectée.
 - [x] **Niveau 1 — Modélisation** : 20 entités + enums, migration initiale, fixtures réalistes, back-office EasyAdmin, docs du modèle.
-- [ ] **Niveau 2 — Règles métier**
+- [x] **Niveau 2 — Règles métier** : décrément de stock récursif et transactionnel (verrouillage), disponibilité automatique, conversion d'unités, inventaire, pertes, tests PHPUnit.
 - [ ] **Niveau 3 — Produit (auth, écrans salle/cuisine, tableau de bord)**
 - [ ] **Niveau 4 — API Open Food Facts**
 - [ ] **Niveau 5 — Livraison Docker**
@@ -29,9 +29,16 @@ docker compose exec php bin/console doctrine:migrations:migrate   # schéma
 docker compose exec php bin/console doctrine:fixtures:load         # données
 ```
 
+## Lancer les tests
+Une seule commande (crée la base de test, recrée le schéma, exécute PHPUnit) :
+```bash
+docker compose exec php composer test
+```
+Tests unitaires (conversion d'unités, expansion récursive, coût, disponibilité) et fonctionnels (décrément transactionnel, pertes, inventaire) sur une base de test dédiée (`app_test`).
+
 ## Ce qui reste à faire
-- Règles métier (décrément de stock récursif transactionnel, disponibilité, conversions, inventaire, pertes) + tests.
-- Authentification/rôles, écrans salle & cuisine, tableau de bord gérant, API Open Food Facts, finalisation Docker.
+- Authentification/rôles (serveur, cuisine, gérant), écrans salle & cuisine, tableau de bord gérant.
+- API Open Food Facts (allergènes par code-barres), finalisation Docker (niveau 5).
 
 ## Démarrer le projet
 Prérequis : **Docker** + **Docker Compose**.

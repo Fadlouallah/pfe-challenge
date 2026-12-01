@@ -14,6 +14,13 @@
 - **Grand livre `MouvementStock`** : toute variation de stock passe par un mouvement signé et tracé.
 - **Montants en `DECIMAL` + `bcmath`** pour la justesse monétaire.
 
+## 2026-12-01 — Règles métier (niveau 2)
+- **Décrément de stock transactionnel** : `GestionnaireStock::servirPlat()` développe la recette récursivement (`ExpanseurRecette`), puis, dans une transaction Doctrine, **verrouille** les ingrédients (`LockMode::PESSIMISTIC_WRITE`), vérifie la disponibilité (tout ou rien), décrémente et trace chaque sortie. Évite les accès concurrents et les stocks négatifs.
+- **Disponibilité** : `CalculateurDisponibilite` calcule le nombre de portions réalisables (minimum sur les ingrédients) ; un plat est indisponible dès qu'un ingrédient manque pour une portion. Recalcul après chaque variation de stock.
+- **Conversion d'unités** : value object `Mesure` + service `ConvertisseurUnite` (facteur vers l'unité de base par dimension) ; toute conversion entre dimensions différentes (ex. kg → pièce) lève `ConversionIncoherenteException`.
+- **Inventaire** : `ServiceInventaire` fige le stock théorique au démarrage, calcule les écarts à la clôture et génère des mouvements d'ajustement.
+- **Tests** : unitaires (sans base) + fonctionnels (base `app_test` dédiée), lançables via `composer test`. L'utilisateur MySQL applicatif reçoit les privilèges sur `app_%` (script d'init).
+
 ## Questions à trancher — propositions
 
 ### 1. Le coût d'un plat déjà servi change-t-il si le prix d'achat d'un ingrédient évolue ?
