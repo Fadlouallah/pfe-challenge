@@ -4,6 +4,8 @@ services:
     # Le code source est monté en volume : édition à chaud, pas de rebuild.
     volumes:
       - ./:/app
+      # var/ dans un volume Linux (évite les erreurs/lenteurs du bind mount Windows sur le cache).
+      - app_var:/app/var
       - caddy_data:/data
       - caddy_config:/config
     ports:
@@ -26,3 +28,6 @@ services:
     environment:
       MP_SMTP_AUTH_ACCEPT_ANY: 1
       MP_SMTP_AUTH_ALLOW_INSECURE: 1
+
+volumes:
+  app_var:

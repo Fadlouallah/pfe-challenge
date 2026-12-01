@@ -14,6 +14,7 @@ RUN install-php-extensions \
         zip \
         curl \
         opcache \
+        bcmath \
         gd \
         apcu
 
