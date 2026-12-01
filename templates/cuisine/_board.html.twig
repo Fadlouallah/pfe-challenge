@@ -1,0 +1,32 @@
+{% set couleurs = {'en_attente': 'secondary', 'en_preparation': 'warning', 'pret': 'info'} %}
+{% set actions = {'en_attente': 'Préparer', 'en_preparation': 'Prêt', 'pret': 'Servir'} %}
+{% if groupes is empty %}
+    <div class="alert alert-success"><i class="bi bi-check2-all"></i> Aucune commande en attente.</div>
+{% else %}
+    <div class="row row-cols-1 row-cols-md-2 row-cols-xl-3 g-3">
+        {% for groupe in groupes %}
+            <div class="col">
+                <div class="card h-100 shadow-sm">
+                    <div class="card-header d-flex justify-content-between">
+                        <strong>Table {{ groupe.commande.table.numero }}</strong>
+                        <span class="text-muted small">{{ groupe.commande.dateOuverture|date('H:i') }}</span>
+                    </div>
+                    <ul class="list-group list-group-flush">
+                        {% for ligne in groupe.lignes %}
+                            {% set st = ligne.statutLigne %}
+                            <li class="list-group-item d-flex justify-content-between align-items-center">
+                                <span>
+                                    {{ ligne.quantite }}× {{ ligne.plat.nom }}
+                                    <span class="badge text-bg-{{ couleurs[st.value] ?? 'secondary' }} ms-1">{{ st.label }}</span>
+                                </span>
+                                <form method="post" action="{{ path('app_cuisine_avancer', {id: ligne.id}) }}">
+                                    <button class="btn btn-sm btn-primary">{{ actions[st.value] ?? '' }} <i class="bi bi-arrow-right"></i></button>
+                                </form>
+                            </li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+{% endif %}
