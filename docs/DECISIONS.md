@@ -36,6 +36,14 @@
 - **Carte publique** `/carte` (accès `PUBLIC_ACCESS`) : plats par catégorie, prix et badges d'allergènes, avec mention explicite quand les allergènes ne sont pas vérifiés.
 - **Tests sans réseau** : `MockHttpClient` simule toutes les réponses (trouvé, introuvable/404, erreur 500, erreur transport, cache) ; **aucun appel réseau réel** dans la suite.
 
+## 2026-12-02 — Livraison Docker (niveau 5)
+- **`docker compose up` tout-en-un** : un **entrypoint applicatif** (`.docker/php/docker-entrypoint.sh`) prépare l'application au démarrage — installation des dépendances si `vendor/` est absent (cas d'un clone vierge, le code étant monté en volume en dev), génération d'un `APP_SECRET` local, attente de la base, **migrations**, puis **fixtures au premier démarrage uniquement**.
+- **Fixtures une seule fois** : un marqueur `var/.bootstrap-done` (dans le volume persistant) évite d'écraser les données à chaque redémarrage. Réinitialisation volontaire par `docker compose down -v`.
+- **Aucun secret dans le dépôt** : l'`APP_SECRET` est généré à la volée dans `.env.local` (ignoré par git) ; `.env.example` documente les variables sans valeur sensible.
+- **Enchaînement propre** : l'entrypoint ne prépare l'application que pour le démarrage du serveur puis passe la main à l'entrypoint FrankenPHP d'origine (`docker-php-entrypoint`). Définir un `ENTRYPOINT` réinitialisant le `CMD` hérité, celui-ci est redéclaré explicitement dans le `Dockerfile`.
+- **Fins de ligne** : `.gitattributes` force le **LF** (scripts exécutés sous Linux) pour éviter qu'un `CRLF` ne casse l'entrypoint dans le conteneur.
+- **Guide `INSTALL.md`** : prérequis, ports, comptes de démonstration, commandes et dépannage. Procédure validée depuis un **clone vierge** dans un dossier séparé.
+
 ## Questions à trancher — propositions
 
 ### 1. Le coût d'un plat déjà servi change-t-il si le prix d'achat d'un ingrédient évolue ?

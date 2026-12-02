@@ -15,7 +15,7 @@ Développé par **[À compléter : votre nom]**.
 - [x] **Niveau 2 — Règles métier** : décrément de stock récursif et transactionnel (verrouillage), disponibilité automatique, conversion d'unités, inventaire, pertes, tests PHPUnit.
 - [x] **Niveau 3 — Produit** : authentification + rôles, prise de commande en salle (tablette), écran cuisine temps réel (Turbo), tableau de bord gérant (marges, best-sellers, réappro).
 - [x] **Niveau 4 — API Open Food Facts** : allergènes par code-barres (HttpClient + cache + User-Agent identifiant), agrégation sur les plats via la recette, carte publique avec indicateur « allergènes non vérifiés », tests sans réseau (MockHttpClient).
-- [ ] **Niveau 5 — Livraison Docker**
+- [x] **Niveau 5 — Livraison Docker** : `docker compose up` installe, migre et charge les fixtures automatiquement (entrypoint applicatif) ; guide [`INSTALL.md`](INSTALL.md), testé depuis un clone vierge.
 
 ## Ce qui fonctionne
 - `docker compose up -d` démarre l'application (FrankenPHP), MySQL 8 et Mailpit.
@@ -57,19 +57,16 @@ Après connexion, chaque rôle est redirigé vers son écran :
 Mot de passe de démonstration : `password` (le gérant a accès à tous les écrans).
 
 ## Démarrer le projet
-Prérequis : **Docker** + **Docker Compose**.
+Prérequis : **Docker** + **Docker Compose**. Aucune configuration manuelle n'est nécessaire.
 
 ```bash
-# 1. Copier la configuration locale et renseigner les secrets
-cp .env.example .env.local          # puis générer un APP_SECRET
-
-# 2. Démarrer la stack
-docker compose up -d
-
-# 3. Ouvrir l'application
-#    http://localhost:8000        (application)
-#    http://localhost:8025        (Mailpit)
+git clone https://github.com/Fadlouallah/pfe-challenge.git
+cd pfe-challenge/restaurant
+docker compose up -d          # installe, migre et charge les fixtures automatiquement
+docker compose logs -f php    # suivre jusqu'au message « Application prête »
 ```
+
+Puis ouvrir http://localhost:8000/carte (carte publique) ou http://localhost:8000 (connexion).
 
 Commandes utiles :
 ```bash
@@ -78,4 +75,5 @@ docker compose exec php composer <commande>      # composer
 docker compose logs -f php                        # logs
 ```
 
-> Un guide d'installation détaillé (`INSTALL.md`) et la documentation (`docs/`) seront ajoutés aux niveaux suivants.
+> **Guide d'installation complet** (prérequis, comptes de démonstration, dépannage) : [`INSTALL.md`](INSTALL.md).
+> Documentation du modèle et des décisions : [`docs/`](docs/).
