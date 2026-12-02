@@ -28,6 +28,14 @@
 - **Tableau de bord gérant** : marge par plat (prix − coût matière), plats les plus vendus, suggestions de réapprovisionnement (seuil + consommation moyenne sur 30 jours).
 - **Front** : Twig + AssetMapper + Stimulus/Turbo, Bootstrap 5.
 
+## 2026-12-02 — API Open Food Facts (niveau 4)
+- **Client dédié `ClientOpenFoodFacts`** (API v2 `/product/{code}.json`) : **User-Agent identifiant** (recommandé par Open Food Facts, sans donnée personnelle), **timeout** court et **mise en cache** des réponses (pool `cache.open_food_facts`, 7 jours) pour ne pas réinterroger l'API à chaque calcul.
+- **Robustesse > exhaustivité** : la recherche ne lève jamais d'exception. Trois issues — `TROUVE`, `INTROUVABLE`, `ERREUR`. Les erreurs réseau **ne sont pas mises en cache** (réessai possible). On **ne remplace jamais** une donnée connue par une donnée manquante : en cas d'`INTROUVABLE`/`ERREUR`, la **saisie manuelle est conservée** et l'incertitude signalée.
+- **Mapping des tags** Open Food Facts (`en:milk`, `fr:gluten`…) vers l'enum interne `Allergene` ; préfixe de langue ignoré, tags inconnus écartés. Couvre les 14 allergènes réglementaires.
+- **Agrégation sur le plat** (`SynchroniseurAllergenes`) : réutilise l'`ExpanseurRecette` du niveau 2 pour déplier la recette (préparations comprises) et faire l'**union** des allergènes des ingrédients. Le plat est marqué **« non vérifié »** dès qu'un ingrédient de sa recette ne l'est pas. Résultat **mis en cache** sur `Plat.allergenesCalcules` (lecture rapide pour la carte), recalculable par la commande `app:allergenes:synchroniser`.
+- **Carte publique** `/carte` (accès `PUBLIC_ACCESS`) : plats par catégorie, prix et badges d'allergènes, avec mention explicite quand les allergènes ne sont pas vérifiés.
+- **Tests sans réseau** : `MockHttpClient` simule toutes les réponses (trouvé, introuvable/404, erreur 500, erreur transport, cache) ; **aucun appel réseau réel** dans la suite.
+
 ## Questions à trancher — propositions
 
 ### 1. Le coût d'un plat déjà servi change-t-il si le prix d'achat d'un ingrédient évolue ?

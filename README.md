@@ -14,12 +14,13 @@ Développé par **[À compléter : votre nom]**.
 - [x] **Niveau 1 — Modélisation** : 20 entités + enums, migration initiale, fixtures réalistes, back-office EasyAdmin, docs du modèle.
 - [x] **Niveau 2 — Règles métier** : décrément de stock récursif et transactionnel (verrouillage), disponibilité automatique, conversion d'unités, inventaire, pertes, tests PHPUnit.
 - [x] **Niveau 3 — Produit** : authentification + rôles, prise de commande en salle (tablette), écran cuisine temps réel (Turbo), tableau de bord gérant (marges, best-sellers, réappro).
-- [ ] **Niveau 4 — API Open Food Facts**
+- [x] **Niveau 4 — API Open Food Facts** : allergènes par code-barres (HttpClient + cache + User-Agent identifiant), agrégation sur les plats via la recette, carte publique avec indicateur « allergènes non vérifiés », tests sans réseau (MockHttpClient).
 - [ ] **Niveau 5 — Livraison Docker**
 
 ## Ce qui fonctionne
 - `docker compose up -d` démarre l'application (FrankenPHP), MySQL 8 et Mailpit.
 - Application accessible sur http://localhost:8000.
+- **Carte publique** (sans authentification) sur http://localhost:8000/carte : plats par catégorie, prix et allergènes.
 - **Back-office** de gestion sur http://localhost:8000/admin (carte, préparations, stocks, achats, commandes).
 - Modèle complet (20 entités), migration Doctrine et **fixtures réalistes** (~50 ingrédients, 20 plats, préparations, menus, 5 fournisseurs, historique d'achats et ~90 commandes).
 
@@ -36,9 +37,14 @@ docker compose exec php composer test
 ```
 Tests unitaires (conversion d'unités, expansion récursive, coût, disponibilité) et fonctionnels (décrément transactionnel, pertes, inventaire) sur une base de test dédiée (`app_test`).
 
+## Synchroniser les allergènes
+```bash
+docker compose exec php bin/console app:allergenes:synchroniser   # enrichit depuis Open Food Facts + agrège sur les plats
+docker compose exec php bin/console app:allergenes:synchroniser --sans-api   # seulement ré-agréger (hors ligne)
+```
+
 ## Ce qui reste à faire
-- Authentification/rôles (serveur, cuisine, gérant), écrans salle & cuisine, tableau de bord gérant.
-- API Open Food Facts (allergènes par code-barres), finalisation Docker (niveau 5).
+- Finalisation de la livraison Docker (niveau 5) : `docker compose up` tout-en-un, `INSTALL.md`, test depuis un clone vierge.
 
 ## Rôles et écrans
 Après connexion, chaque rôle est redirigé vers son écran :
