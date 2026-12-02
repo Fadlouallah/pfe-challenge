@@ -29,4 +29,19 @@ class PlatRepository extends ServiceEntityRepository
             ->getQuery()
             ->getResult();
     }
+
+    /**
+     * Plats actifs pour la carte publique, ordonnés par catégorie puis par nom.
+     * @return Plat[]
+     */
+    public function findPourCarte(): array
+    {
+        return $this->createQueryBuilder('p')
+            ->leftJoin('p.categorie', 'c')->addSelect('c')
+            ->andWhere('p.actif = true')
+            ->orderBy('c.ordre', 'ASC')
+            ->addOrderBy('p.nom', 'ASC')
+            ->getQuery()
+            ->getResult();
+    }
 }
