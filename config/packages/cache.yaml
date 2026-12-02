@@ -15,5 +15,9 @@ framework:
         #app: cache.adapter.apcu
 
         # Namespaced pools use the above "app" backend by default
-        #pools:
-            #my.dedicated.cache: null
+        pools:
+            # Réponses Open Food Facts (allergènes par code-barres), persistées
+            # sur le disque pour éviter de réinterroger l'API à chaque calcul.
+            cache.open_food_facts:
+                adapter: cache.adapter.filesystem
+                default_lifetime: 604800 # 7 jours
