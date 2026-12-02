@@ -8,7 +8,9 @@ services:
     restart: unless-stopped
     environment:
       APP_ENV: ${APP_ENV:-dev}
-      # APP_SECRET est fourni par .env.local en dev ; à injecter via l'environnement en prod.
+      # APP_SECRET : surchargeable depuis l'environnement. Laissé vide, l'entrypoint
+      # en génère un automatiquement dans .env.local au premier démarrage (aucun secret commité).
+      APP_SECRET: ${APP_SECRET:-}
       # FrankenPHP : ":80" = HTTP simple, sans HTTPS automatique.
       SERVER_NAME: ${SERVER_NAME:-:80}
       # Connexion à la base via le nom de service "database" du réseau Compose.

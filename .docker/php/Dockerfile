@@ -37,4 +37,11 @@ RUN composer install --no-dev --no-scripts --prefer-dist --no-progress || true
 COPY . .
 RUN composer install --no-dev --prefer-dist --no-progress --optimize-autoloader || true
 
-# FrankenPHP sert le front controller Symfony depuis /app/public (Caddyfile par défaut de l'image).
+# Entrypoint applicatif : dépendances, APP_SECRET, migrations et fixtures au
+# démarrage, puis passage à l'entrypoint FrankenPHP d'origine.
+COPY .docker/php/docker-entrypoint.sh /usr/local/bin/app-entrypoint
+RUN chmod +x /usr/local/bin/app-entrypoint
+ENTRYPOINT ["app-entrypoint"]
+# Définir ENTRYPOINT réinitialise le CMD hérité : on redéclare donc la commande
+# FrankenPHP d'origine (sert le front controller Symfony depuis /app/public).
+CMD ["--config", "/etc/frankenphp/Caddyfile", "--adapter", "caddyfile"]
