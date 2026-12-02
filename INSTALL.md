@@ -38,7 +38,7 @@ docker compose logs -f php
 3. l'attente de la base de données puis l'application des **migrations** Doctrine ;
 4. le chargement des **données de démonstration** (fixtures) — **uniquement au tout premier démarrage**.
 
-> ⏳ La première initialisation prend **30 à 60 secondes** (dépendances + fixtures). L'application répond dès l'affichage de `[init] Application prête : http://localhost:8000` dans les logs.
+> ⏳ La première initialisation prend **environ 1 minute** (migrations + données de démonstration). L'application répond dès l'affichage de `[init] Application prête : http://localhost:8000` dans les logs. La toute première page affichée peut mettre quelques secondes (compilation du cache de développement), puis la navigation est instantanée.
 
 ## 3. Accès
 
@@ -85,7 +85,7 @@ docker compose exec php bin/console doctrine:fixtures:load
 | Erreur de connexion à la base | La base démarre un peu après le conteneur applicatif ; l'entrypoint attend automatiquement. En cas de blocage, `docker compose restart php`. |
 | Repartir d'une base vierge | `docker compose down -v` puis `docker compose up -d` (supprime les volumes et recharge les fixtures). |
 | Après modification du `Dockerfile` ou des dépendances | `docker compose build php` puis `docker compose up -d --force-recreate php`. |
-| Windows — lenteurs ou erreurs de cache | Le dossier `var/` est volontairement placé dans un volume Docker (et non en bind mount) pour éviter les problèmes de cache sous Windows ; aucune action requise. |
+| Windows — lenteurs ou erreurs de cache | Les dossiers `vendor/` et `var/` sont volontairement placés dans des volumes Docker (et non en bind mount) pour éviter la lenteur de lecture et les erreurs de cache sous Windows ; aucune action requise. |
 
 ## 6. Architecture des conteneurs
 

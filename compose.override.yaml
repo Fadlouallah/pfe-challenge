@@ -4,7 +4,10 @@ services:
     # Le code source est monté en volume : édition à chaud, pas de rebuild.
     volumes:
       - ./:/app
-      # var/ dans un volume Linux (évite les erreurs/lenteurs du bind mount Windows sur le cache).
+      # vendor/ et var/ dans des volumes Linux rapides (évite la lenteur/les erreurs
+      # du bind mount Windows : la compilation du cache lit des milliers de fichiers
+      # dans vendor/). vendor/ est pré-rempli depuis l'image au premier démarrage.
+      - app_vendor:/app/vendor
       - app_var:/app/var
       - caddy_data:/data
       - caddy_config:/config
@@ -30,4 +33,5 @@ services:
       MP_SMTP_AUTH_ALLOW_INSECURE: 1
 
 volumes:
+  app_vendor:
   app_var:

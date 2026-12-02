@@ -24,6 +24,11 @@ case "$1" in
             composer install --prefer-dist --no-progress --no-interaction
         fi
 
+        if [ ! -d assets/vendor ]; then
+            echo "[init] Téléchargement des assets front (importmap)..."
+            php bin/console importmap:install
+        fi
+
         if [ -z "${APP_SECRET}" ] && ! grep -qsE '^APP_SECRET=.+' .env.local 2>/dev/null; then
             echo "[init] Génération d'un APP_SECRET local (.env.local)..."
             printf '\nAPP_SECRET=%s\n' "$(php -r 'echo bin2hex(random_bytes(16));')" >> .env.local

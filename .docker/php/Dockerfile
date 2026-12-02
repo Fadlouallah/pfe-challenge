@@ -29,13 +29,21 @@ WORKDIR /app
 # Configuration PHP de base (ajustable par environnement)
 RUN mv "$PHP_INI_DIR/php.ini-production" "$PHP_INI_DIR/php.ini"
 
-# --- Build applicatif (utilisé pour l'image "livrable" ; en dev le code est monté en volume) ---
+# Première requête d'une route en dev : la compilation (conteneur + templates) peut
+# dépasser les 30 s par défaut. On relève la limite pour éviter un échec ponctuel ;
+# les requêtes suivantes, servies depuis le cache, sont immédiates.
+RUN printf "max_execution_time = 300\nmemory_limit = 256M\n" > "$PHP_INI_DIR/conf.d/zz-app.ini"
+
+# --- Build applicatif ---
 # On copie d'abord ce qui définit les dépendances pour profiter du cache de couches.
+# Les dépendances (y compris de dev) sont installées DANS l'image : montées via un
+# volume Docker rapide (cf. compose.override.yaml), elles évitent la lenteur de lecture
+# de vendor/ à travers un bind mount (notamment sous Windows) à la compilation du cache.
 COPY composer.json composer.lock symfony.lock ./
-RUN composer install --no-dev --no-scripts --prefer-dist --no-progress || true
+RUN composer install --no-scripts --prefer-dist --no-progress || true
 
 COPY . .
-RUN composer install --no-dev --prefer-dist --no-progress --optimize-autoloader || true
+RUN composer install --prefer-dist --no-progress --optimize-autoloader --no-scripts || true
 
 # Entrypoint applicatif : dépendances, APP_SECRET, migrations et fixtures au
 # démarrage, puis passage à l'entrypoint FrankenPHP d'origine.
