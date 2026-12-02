@@ -2,7 +2,7 @@
 
 Projet du **PFE Challenge EMC** — **Sujet 2 : Gestion d'un restaurant** (carte, cuisine et stocks).
 
-Développé par **[À compléter : votre nom]**.
+Développé par **FADLOUALLAH TAKI**.
 
 ## Stack technique
 - **Symfony 7.4** (LTS) · **PHP 8.4** · **MySQL 8** · **Doctrine ORM 3 + migrations**
